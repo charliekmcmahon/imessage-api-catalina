@@ -1,0 +1,107 @@
+{
+  "info": {
+    "name": "iMessage API (Local)",
+    "_postman_id": "f0c1c8a8-a2b3-4d4e-9a01-1f2c3a4b5c6d",
+    "description": "Local-network REST + SSE iMessage API for macOS Catalina+. Bearer-token auth. All sends are subject to the server's allowlist, rate limits, dedupe window, jitter, and quiet hours.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{API_KEY}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "BASE_URL", "value": "http://{{HOST}}:{{PORT}}" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{BASE_URL}}/health", "host": ["{{BASE_URL}}"], "path": ["health"] }
+      }
+    },
+    {
+      "name": "Send Message",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"{{TARGET_PHONE}}\",\n  \"text\": \"Hello from the API\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/send", "host": ["{{BASE_URL}}"], "path": ["send"] }
+      }
+    },
+    {
+      "name": "Send Message (rejected — not allowlisted)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"to\": \"+61412345678\",\n  \"text\": \"This will be rejected by the safety layer.\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/send", "host": ["{{BASE_URL}}"], "path": ["send"] }
+      }
+    },
+    {
+      "name": "Get Messages (recent inbound from target)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/messages?participant={{TARGET_PHONE}}&isFromMe=false&limit=50&excludeReactions=true",
+          "host": ["{{BASE_URL}}"],
+          "path": ["messages"],
+          "query": [
+            { "key": "participant", "value": "{{TARGET_PHONE}}" },
+            { "key": "isFromMe", "value": "false" },
+            { "key": "limit", "value": "50" },
+            { "key": "excludeReactions", "value": "true" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Get Messages (since timestamp)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{BASE_URL}}/messages?participant={{TARGET_PHONE}}&sinceISO=2026-05-09T00:00:00Z&limit=200",
+          "host": ["{{BASE_URL}}"],
+          "path": ["messages"],
+          "query": [
+            { "key": "participant", "value": "{{TARGET_PHONE}}" },
+            { "key": "sinceISO", "value": "2026-05-09T00:00:00Z" },
+            { "key": "limit", "value": "200" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Subscribe to Events (SSE — open in browser/curl, not Postman runner)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Accept", "value": "text/event-stream" }
+        ],
+        "url": { "raw": "{{BASE_URL}}/events", "host": ["{{BASE_URL}}"], "path": ["events"] },
+        "description": "SSE stream. Postman doesn't render text/event-stream live — use `curl -N -H 'Authorization: Bearer $API_KEY' http://HOST:PORT/events` to verify."
+      }
+    },
+    {
+      "name": "Debug Broadcast (push a synthetic SSE event)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"note\": \"hello subscribers\"\n}"
+        },
+        "url": { "raw": "{{BASE_URL}}/debug/broadcast", "host": ["{{BASE_URL}}"], "path": ["debug", "broadcast"] }
+      }
+    }
+  ]
+}

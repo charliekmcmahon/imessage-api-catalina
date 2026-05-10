@@ -1,0 +1,24 @@
+{
+  "name": "imessage-api-catalina",
+  "version": "0.1.0",
+  "description": "Local-network REST + SSE API for iMessage on macOS Catalina (and newer). Reads chat.db directly, sends via osascript. Bearer auth, allowlist, rate limits, dedupe, jitter, quiet hours.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "lint:check": "node --check src/index.js && node --check src/server.js && node --check src/imessage.js && node --check src/safety.js && node --check src/config.js && node --check src/auth.js && node --check src/sse.js && node --check src/logger.js"
+  },
+  "dependencies": {
+    "@fastify/sensible": "^6.0.1",
+    "better-sqlite3": "^11.5.0",
+    "dotenv": "^16.4.5",
+    "fastify": "^5.0.0",
+    "pino": "^9.5.0",
+    "pino-pretty": "^11.3.0",
+    "zod": "^3.23.8"
+  }
+}
